@@ -54,6 +54,10 @@
 | 30 | Sıfırdan yaz | P2 | ai-uretim-izlenebilirlik-kaydi | Güvenlik ve yönetişim |
 | 31 | Sıfırdan yaz | P3 | yerel-llm-servis-runbook | Altyapı |
 | 32 | Sıfırdan yaz | P2 | teknoloji-radari (haftalık) | Kendini güncel tutma |
+| 33 | Uyarla | P2 | [gstack (garrytan/gstack)](https://github.com/garrytan/gstack) | Uçtan uca geliştirme metodolojisi |
+| 34 | Doğrudan kullan | P1 | [Matt Pocock Skills (mattpocock/skills)](https://github.com/mattpocock/skills) | Uçtan uca geliştirme metodolojisi |
+| 35 | Uyarla | P3 | [ECC – Everything Claude Code (affaan-m/ECC)](https://github.com/affaan-m/ECC) | Koleksiyon |
+| 36 | Doğrudan kullan | P3 | [UI UX Pro Max (nextlevelbuilder/ui-ux-pro-max-skill)](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Tasarım / frontend |
 
 ---
 
@@ -265,6 +269,42 @@
 - **Avantajlar:** Anthropic bakımlı; ajan + hook + skill birlikteliğinin iyi örnekleri.
 - **Dezavantajlar / riskler:** Claude Code'a özgü komut / hook / ajan yapısı → Copilot'a birebir taşınmaz, yalnızca skill kısımları taşınabilir.
 - **Şirkete uyarlama:** Kalıpları (paralel inceleme ajanları, hook ile güvenlik uyarısı) Copilot SDK hook'ları ve custom agent'larla yeniden kurun.
+
+### 33. gstack (garrytan/gstack)
+**Karar:** Uyarla · **Öncelik:** P2 · **Kategori:** Uçtan uca geliştirme metodolojisi · **Link:** https://github.com/garrytan/gstack
+
+- **Ne işe yarar:** Ajanın yazdığı kodu planlama, inceleme, test ve yayınlama skill seti: `/office-hours` (fikri sorgulayıp tasarım dokümanı yazar), `/autoplan` ve `/plan-eng-review` (mimari, veri akışı, uç durumlar, test planı), `/review` (CI'dan geçip prod'da bozulan hataları arar), `/qa` (site, API, CLI testi + regresyon testi), `/gstack-ship` (test + çoklu inceleme paneli + PR), `/careful` ve `/guard` (yıkıcı komut uyarısı).
+- **Kullanım senaryoları:** Plan → inceleme → QA → PR akışını komut zincirine bağlamak; yayın öncesi çoklu inceleme paneli; yıkıcı komut koruması fikrini kendi hook'larınıza almak.
+- **Avantajlar:** MIT; telemetri varsayılan kapalı; yıkıcı komut koruması PreToolUse hook'u olarak geliyor; kendi ölçümlerinde çoklu inceleme panelinin tek incelemeden daha çok hata yakaladığını raporluyor (kendi verisi, çekinceli).
+- **Dezavantajlar / riskler:** Claude Code ve Codex odaklı, GitHub Copilot desteği belirtilmemiş; Bun gerektirir; güncelleme kontrolü ve ikinci model incelemesi varsayılan açık → ikinci model incelemesi kodu Codex / Claude'a gönderir, banka ortamında kapatılmalı; `~/.claude/settings.json`'a hook ekler; 62 skill ile kalabalık.
+- **Şirkete uyarlama:** Doğrudan kurmak yerine fork'layın; ikinci model incelemesini ve güncelleme kontrolünü kapatın; `/review`, `/qa` ve `/careful` kalıplarını Copilot SDK custom agent + hook olarak yeniden yazın.
+
+### 34. Matt Pocock Skills (mattpocock/skills)
+**Karar:** Doğrudan kullan · **Öncelik:** P1 · **Kategori:** Uçtan uca geliştirme metodolojisi · **Link:** https://github.com/mattpocock/skills
+
+- **Ne işe yarar:** Mühendislik ve verimlilik skill'leri: grill-me / grilling (plan netleşene kadar sorgulama), to-spec ve to-tickets (konuşmadan spec ve bağımlılıklı ticket), implement / implement-spec (TDD + code-review ile uygulama, paralel alt-ajan), tdd, diagnosing-bugs, code-review, domain-modeling (glossary + ADR), handoff, writing-for-agents.
+- **Kullanım senaryoları:** Gereksinim netleştirme; spec → ticket → uygulama hattı; ADR ve glossary üretimi; ajanlar arası devir (handoff); ekipte AGENTS.md ve skill yazımı için writing-for-agents.
+- **Avantajlar:** MIT; GitHub Copilot CLI ve VS Code için resmi plugin kurulumu var → mevcut stack'inize en uyumlu dış kaynaklardan biri; küçük ve odaklı skill'ler.
+- **Dezavantajlar / riskler:** to-spec / to-tickets bir issue tracker'a yayınlar → iç araca bağlanmalı; otomatik güncellenen plugin kurulumu kontrolsüz değişiklik riski; tek yöntemle kurulmalı (iki yöntem skill'leri çiftler).
+- **Şirkete uyarlama:** Otomatik güncellenen plugin yerine fork + sürüm sabitleme; setup-matt-pocock-skills ile iç issue tracker'a bağlayın; writing-for-agents'ı iç skill standardınıza referans yapın.
+
+### 35. ECC – Everything Claude Code (affaan-m/ECC)
+**Karar:** Uyarla · **Öncelik:** P3 · **Kategori:** Koleksiyon · **Link:** https://github.com/affaan-m/ECC
+
+- **Ne işe yarar:** Planlama, test, inceleme, hafıza ve iş akışı ekleyen büyük ajan harness paketi: 72 ajan, 328 skill, hook'lar, dile göre isteğe bağlı kurallar; AgentShield ile prompt, hook, MCP config, izin ve secret taraması.
+- **Kullanım senaryoları:** Belirli skill'leri (güvenlik, TDD, araştırma vb.) seçip almak; AgentShield'ı ajan konfigürasyonlarınızın denetiminde değerlendirmek.
+- **Avantajlar:** MIT; çok geniş kapsam; tanılama verisini otomatik yüklemediğini belirtiyor; Copilot için de sınırlı bir adaptör var.
+- **Dezavantajlar / riskler:** Copilot dahil Claude dışı harness'larda özellikler kısıtlı; hook'lar kod çalıştırır; bazı özellikler ağ çağrısı yapar (npx ile başlayan MCP'ler; `/astra-review` diff'i Codex CLI üzerinden OpenAI'ye gönderir); README sahte kopyaların zararlı yazılım içerebileceği uyarısı veriyor; 328 skill "az ve odaklı" ilkesine ters.
+- **Şirkete uyarlama:** Toplu kurulum yapmayın; yalnızca gereken birkaç skill'i fork'layıp inceleme kapısından geçirin; hook'ları kapalı kurun; ağ çağrısı yapan komutları devre dışı bırakın.
+
+### 36. UI UX Pro Max (nextlevelbuilder/ui-ux-pro-max-skill)
+**Karar:** Doğrudan kullan · **Öncelik:** P3 · **Kategori:** Tasarım / frontend · **Link:** https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+
+- **Ne işe yarar:** Ürün tanımından tasarım sistemi önerisi üretir (stil, renk, tipografi, efekt, anti-pattern, teslim öncesi kontrol listesi): 80 stil, 194 renk paleti, 74 font eşleşmesi, 141 UX kuralı, 22 tech stack; BM25 ile arama yapan Python script'leri.
+- **Kullanım senaryoları:** İç araçlar, ajan arayüzleri, demo ve PoC ekranları ile dashboard'ların hızlı ve tutarlı tasarımı.
+- **Avantajlar:** MIT; Copilot `.github/skills` üzerinden destekleniyor; arama script'leri ağ çağrısı yapmıyor → kapalı ağa uygun.
+- **Dezavantajlar / riskler:** Python 3 gerekir; kurumsal tasarım sisteminizi bilmez; npm CLI proje / home dizinine dosya yazar; ücretli Premium katmanı tanıtılıyor.
+- **Şirkete uyarlama:** Banka kurumsal kimliği (renk, font, bileşen) varsa onu ana kaynak yapın, bu skill'i iç araçlar için kullanın; CLI yerine dosyaları doğrudan iç repoya alın.
 
 ---
 
